@@ -2,9 +2,21 @@
 
 Lightweight Python triage CLI for analyzing Linux authentication logs, HTTP access logs, and eBPF syscall telemetry (`ebpf_monitor.c` output from [ArxOS](https://github.com/hashtagger01/arxos)) for security indicators.
 
-Built with Python standard library modules (`argparse`, `collections.deque`, `re`, `urllib.parse`, `json`, `dataclasses`) so it runs with zero external dependencies.
+Built with Python standard library modules (`argparse`, `collections.deque`, `re`, `urllib.parse`, `json`, `dataclasses`) so it runs with zero external dependencies across incident-response hosts.
 
-## Supported Log Sources & Rules
+## Architecture & Detection Flow
+
+```mermaid
+flowchart LR
+    Logs["Raw Telemetry<br/>(auth.log / access.log / ebpf-monitor.log)"] --> Detect["Auto-Detect Log Format<br/>& Normalize Events"]
+    Detect --> Auth["Auth Rules<br/>AUTH-001..003"]
+    Detect --> Http["HTTP Rules<br/>WEB-001..006"]
+    Detect --> Ebpf["eBPF Rules<br/>EBPF-001..004"]
+    Auth & Http & Ebpf --> Report["MITRE ATT&CK Report<br/>(Terminal / JSON / Markdown)"]
+    Report --> TB["TriageBoard Remediation Ingestion"]
+```
+
+## Supported Log Sources & Rules (13 Detectors)
 
 ### 1. Linux Authentication Logs (`auth.log` / syslog / ISO-8601)
 - **AUTH-001 (`T1110`, HIGH):** Sliding-window SSH brute-force / password-spray detection per source IP.
@@ -25,15 +37,40 @@ Built with Python standard library modules (`argparse`, `collections.deque`, `re
 - **EBPF-003 (`T1087`, LOW):** Non-root `/etc/passwd` reads.
 - **EBPF-004 (`T1059`, LOW):** Unprivileged shell or network utility execution (`sh`, `bash`, `nc`, `socat`).
 
-## Usage
+## Sample CLI Output
 
-Run directly against any sample or production log file:
+Running `PYTHONPATH=src python -m soc_log_analyzer analyze samples/auth_sample.log`:
+
+```text
+SOC Log Triage Report: samples/auth_sample.log
+Log Type: auth | Lines: 11 | Parsed Events: 10
+Findings Summary: CRITICAL=1 HIGH=1 MEDIUM=1 LOW=0
+------------------------------------------------------------------------
+[CRITICAL] AUTH-002 (T1078) | Successful Login Following Brute-Force Burst | Source: 185.220.101.45
+  Source IP 185.220.101.45 authenticated as 'deploy' after repeated failed attempts.
+[HIGH] AUTH-001 (T1110) | SSH Brute-Force / Password Spray Detected | Source: 185.220.101.45
+  5 failed authentication attempts within 120s (total 5) targeting user(s): admin, deploy, postgres, root.
+[MEDIUM] AUTH-003 (T1548) | Repeated Sudo Authentication Failures | Source: intern
+  3 failed sudo privilege escalation attempts for user 'intern'.
+------------------------------------------------------------------------
+Extracted IOCs:
+  suspicious_ips: 185.220.101.45
+  targeted_users: admin, deploy, intern, postgres, root
+```
+
+## Security & Engineering Design
+
+- **ReDoS & Parser Safety:** Deterministic substring matching and bounded line parsing avoid catastrophic regex backtracking on untrusted HTTP/auth logs.
+- **Bounded Sliding Windows:** Uses `collections.deque` eviction windows so large log files triage cleanly without unbounded memory accumulation.
+- **Double-Decoded HTTP Inspection:** Applies iterative URL unquoting prior to SQLi, XSS, and directory traversal checks.
+
+## Usage
 
 ```bash
 # Auto-detect log format and print triage summary
 PYTHONPATH=src python -m soc_log_analyzer analyze samples/auth_sample.log
 
-# Tune sliding window and export structured JSON
+# Tune sliding window and export structured JSON (for TriageBoard ingestion)
 PYTHONPATH=src python -m soc_log_analyzer analyze samples/auth_sample.log \
   --type auth --threshold 5 --window 120 --format json --out auth_report.json
 
@@ -45,18 +82,13 @@ PYTHONPATH=src python -m soc_log_analyzer analyze samples/http_access_sample.log
 PYTHONPATH=src python -m soc_log_analyzer analyze samples/ebpf_monitor_sample.log
 ```
 
-Optional editable install (`soc-log-analyzer` CLI entrypoint):
-
-```bash
-pip install -e .
-soc-log-analyzer analyze samples/auth_sample.log
-```
-
-## Running Tests
+## Verification
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
+
+- Verified `7/7` unit tests passing across auth, HTTP access, eBPF syscall telemetry, JSON serialization, and Markdown reporting.
 
 ## Author
 
