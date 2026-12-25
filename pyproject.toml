@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soc-log-analyzer"
+version = "0.1.0"
+description = "Lightweight Python triage CLI for Linux auth logs, HTTP access logs, and eBPF syscall telemetry."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Abhinav Kumar" }
+]
+dependencies = []
+
+[project.scripts]
+soc-log-analyzer = "soc_log_analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
