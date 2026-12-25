@@ -1,0 +1,6 @@
+[EVENT: EXEC] PID: 1024, UID: 0, COMM: openrc, ARG: /sbin/dhcpcd
+[EVENT: EXEC] PID: 1840, UID: 1000, COMM: dropper, ARG: /tmp/payload.bin
+[EVENT: SENSITIVE_FILE_ACCESS] PID: 1841, UID: 1000, COMM: payload.bin, ARG: /etc/shadow
+[EVENT: SENSITIVE_FILE_ACCESS] PID: 1842, UID: 1000, COMM: enum.sh, ARG: /etc/passwd
+[EVENT: EXEC] PID: 1845, UID: 1000, COMM: sh, ARG: /bin/sh
+[EVENT: CONNECT] PID: 1845, UID: 1000, COMM: nc, ARG: connect

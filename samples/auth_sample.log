@@ -1,0 +1,11 @@
+Dec 25 09:10:02 edge-gw sshd[4101]: Invalid user admin from 185.220.101.45 port 51204
+Dec 25 09:10:05 edge-gw sshd[4103]: Failed password for invalid user admin from 185.220.101.45 port 51210 ssh2
+Dec 25 09:10:09 edge-gw sshd[4105]: Failed password for root from 185.220.101.45 port 51219 ssh2
+Dec 25 09:10:14 edge-gw sshd[4107]: Failed password for deploy from 185.220.101.45 port 51233 ssh2
+Dec 25 09:10:18 edge-gw sshd[4109]: Failed password for postgres from 185.220.101.45 port 51241 ssh2
+Dec 25 09:10:25 edge-gw sshd[4111]: Accepted password for deploy from 185.220.101.45 port 51260 ssh2
+Dec 25 09:15:01 edge-gw sudo:   intern : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec 25 09:15:10 edge-gw sudo[4210]: pam_unix(sudo:auth): authentication failure; logname=intern uid=1001 euid=0 tty=/dev/pts/0 ruser=intern rhost=  user=intern
+Dec 25 09:15:14 edge-gw sudo[4210]: pam_unix(sudo:auth): authentication failure; logname=intern uid=1001 euid=0 tty=/dev/pts/0 ruser=intern rhost=  user=intern
+Dec 25 09:15:19 edge-gw sudo[4210]: pam_unix(sudo:auth): authentication failure; logname=intern uid=1001 euid=0 tty=/dev/pts/0 ruser=intern rhost=  user=intern
+Dec 25 09:20:00 edge-gw sshd[4300]: Accepted publickey for ops from 10.10.2.15 port 40218 ssh2
